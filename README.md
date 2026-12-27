@@ -1,10 +1,10 @@
 # Adanos ItemMap 0.1.9
 
-**[Pobierz Core i wtyczki (ZIP)](https://github.com/Bezimienny111/Adanos-Core/blob/main/DOWNLOADS.md#polski)** · **[Download Core and plugins (ZIP)](https://github.com/Bezimienny111/Adanos-Core/blob/main/DOWNLOADS.md#english)**
-
 [Polski](#polski) · [English](#english)
 
 ## Polski
+
+[**← Wróć do centrum pobierania**](https://github.com/Bezimienny111/Adanos-Core/blob/main/DOWNLOADS.md#polski)
 
 W **F6** kliknij **Auto**, **PL** lub **EN** w nagłówku dowolnej zakładki. Core 0.1.21 od razu zmieni język wtyczek i zapisze wybór w `AdanosCore.ini`. Tryb Auto korzysta z języka tekstów gry.
 
@@ -50,7 +50,11 @@ Pobierz SDK z wydania Core 0.1.21 albo umieść repozytorium Adanos-Core obok te
 
 Pierwsza kompilacja pobiera źródła Detour z RecastNavigation 1.6.0, sprawdza SHA-256 i dołącza bibliotekę statycznie. Zobacz [licencję Detour](third_party/Detour-LICENSE.txt). Użytkownik gry nie musi instalować dodatkowej biblioteki. Polecenie `.\build.ps1 -GameRoot 'D:\Steam\steamapps\common\Gothic 3\Adanos'` dodatkowo sprawdza trasy na danych lokalnych bez uruchamiania gry.
 
+[**← Wróć do centrum pobierania**](https://github.com/Bezimienny111/Adanos-Core/blob/main/DOWNLOADS.md#polski)
+
 ## English
+
+[**← Back to the download center**](https://github.com/Bezimienny111/Adanos-Core/blob/main/DOWNLOADS.md#english)
 
 Close the game. Install [Adanos Core 0.1.23](https://github.com/Bezimienny111/Adanos-Core) with compatible ReShade on Adanos 1.3.1 (1e5bb572), Windows x64. Keep any existing ReShade files. Place `AdanosPlugins/ItemMap.dll` in the folder containing `adanos.exe` and start the game normally. F6 saves changes to `ItemMap.ini` beside the executable.
 
@@ -63,6 +67,8 @@ Press **F7** to open or close the world map. Change the hotkey under **F6 → It
 The map uses the game archives. If the map image is unavailable or you move beyond its bounds, a north-up grid replaces it. An object marker uses the object's actual elevation. An empty spot may select the terrain above a cave. Restart after changing mods.
 
 To disable the plugin, close the game and append `.off` to the DLL name. For a source build, place the Adanos-Core repository beside this project and run `.\build.ps1` with Visual Studio 2022 x64 C++ tools and the Windows SDK installed.
+
+[**← Back to the download center**](https://github.com/Bezimienny111/Adanos-Core/blob/main/DOWNLOADS.md#english)
 
 ## Licencja / License
 
