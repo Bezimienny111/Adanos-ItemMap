@@ -48,7 +48,7 @@ Aby wyłączyć wtyczkę, po zamknięciu gry dodaj końcówkę `.off` do nazwy D
 
 Pobierz SDK z wydania Core 0.1.21 albo umieść repozytorium Adanos-Core obok tego projektu. W PowerShell uruchom `.\build.ps1` lub `.\release.ps1`. Jeżeli używasz rozpakowanego SDK, dodaj `-Sdk 'ścieżka\sdk'`. Wymagany jest MSVC 2022 x64 z Windows SDK. Paczka trafia do `dist`.
 
-Pierwsza kompilacja pobiera źródła Detour z RecastNavigation 1.6.0, sprawdza SHA-256 i dołącza bibliotekę statycznie. Licencję zawiera plik `Detour-LICENSE.txt`. Użytkownik gry nie musi instalować dodatkowej biblioteki. Polecenie `.\build.ps1 -GameRoot 'D:\Steam\steamapps\common\Gothic 3\Adanos'` dodatkowo sprawdza trasy na danych lokalnych bez uruchamiania gry.
+Pierwsza kompilacja pobiera źródła Detour z RecastNavigation 1.6.0, sprawdza SHA-256 i dołącza bibliotekę statycznie. Zobacz [licencję Detour](third_party/Detour-LICENSE.txt). Użytkownik gry nie musi instalować dodatkowej biblioteki. Polecenie `.\build.ps1 -GameRoot 'D:\Steam\steamapps\common\Gothic 3\Adanos'` dodatkowo sprawdza trasy na danych lokalnych bez uruchamiania gry.
 
 ## English
 
@@ -63,3 +63,13 @@ Press **F7** to open or close the world map. Change the hotkey under **F6 → It
 The map uses the game archives. If the map image is unavailable or you move beyond its bounds, a north-up grid replaces it. An object marker uses the object's actual elevation. An empty spot may select the terrain above a cave. Restart after changing mods.
 
 To disable the plugin, close the game and append `.off` to the DLL name. For a source build, place the Adanos-Core repository beside this project and run `.\build.ps1` with Visual Studio 2022 x64 C++ tools and the Windows SDK installed.
+
+## Licencja / License
+
+Własny kod projektu udostępniamy na [Mozilla Public License 2.0](https://github.com/Bezimienny111/Adanos-ItemMap/blob/main/LICENSE). [Kod źródłowy](https://github.com/Bezimienny111/Adanos-ItemMap) jest dostępny na GitHubie. Wybierz tag zgodny z numerem wydania.
+
+Original project code is licensed under the [Mozilla Public License 2.0](https://github.com/Bezimienny111/Adanos-ItemMap/blob/main/LICENSE). Get the [source code](https://github.com/Bezimienny111/Adanos-ItemMap) from the tag matching your release.
+
+Zależności zachowują własne licencje. / Third-party components retain their own licenses.
+
+- Detour (RecastNavigation 1.6.0) · [Zlib](https://github.com/Bezimienny111/Adanos-ItemMap/blob/main/third_party/Detour-LICENSE.txt) · Copyright 2009 Mikko Mononen

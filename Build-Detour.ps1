@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 # Called from the ItemMap build directory with the x64 MSVC environment active.
 $source='recastnavigation-1.6.0'
 $archive="$source.tar.gz"
