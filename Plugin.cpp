@@ -2,6 +2,16 @@
 #include "ItemMap.h"
 
 namespace adanos {
+extern "C" __declspec(dllexport) QuestPinsV1* GetAdanosQuestPinsV1() {
+    static QuestPinsV1 pins;
+    questPins=&pins;
+    return questPins;
+}
+
+extern "C" __declspec(dllexport) void EnableAdanosMapLayersV1() {
+    mapLayers=true;
+}
+
 extern "C" __declspec(dllexport) const PluginV1* GetAdanosPluginV1() {
     static const PluginV1 api{.tab=MapTab,.draw=[](Frame& frame){frame.hud.drawMap(frame);}};
     return &api;

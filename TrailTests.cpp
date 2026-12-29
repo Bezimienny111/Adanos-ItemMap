@@ -119,6 +119,9 @@ static void testCache(const fs::path& dir) {
     }
     assert(!guide.current().points.empty());
     assert((guide.current().points.back()-b).squared()<1.f);
+    assert(!guide.update(a,b+Vec3{.1f,0,0}) && !guide.pending());
+    assert(!guide.update(a,b+Vec3{1,0,0}) && guide.pending() && !guide.current().points.empty());
+    guide.clear();
     assert(!guide.update(farSide,b) && guide.pending());
     guide.clear();
     assert(!guide.pending() && guide.current().points.empty());
@@ -127,6 +130,17 @@ static void testCache(const fs::path& dir) {
 
 int wmain(int argc,wchar_t** argv) {
     assert(!validHeader(CacheHeader{}));
+    {
+        Guide missing(L"missing-map-test");
+        assert(!missing.update({},{50,0,0}));
+        for (int i=0;i<1000 && missing.pending();++i) {
+            std::this_thread::sleep_for(1ms);
+            missing.update({},{50,0,0});
+        }
+        assert(missing.unavailable());
+        missing.clear();
+        assert(!missing.unavailable());
+    }
     trail::Path path({{0,0,0},{1,0,0},{1,0,1},{1,0,2}});
     assert(path.at(1.5f).z==.5f);
     assert(path.follow({.49f,0,0}) && std::abs(path.progress-.49f)<.001f);

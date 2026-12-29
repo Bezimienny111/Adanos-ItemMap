@@ -1,4 +1,4 @@
-# Adanos ItemMap 0.1.9
+# Adanos ItemMap 0.1.10
 
 [Polski](#polski) · [English](#english)
 
@@ -8,9 +8,25 @@
 
 [**🐞 Zgłoś błąd na Discordzie**](https://discord.gg/hP2g4MQS5T) · Podaj nazwę wtyczki i numery wersji gry, Core oraz wtyczki. Opisz, jak odtworzyć problem.
 
-W **F6** kliknij **Auto**, **PL** lub **EN** w nagłówku dowolnej zakładki. Core 0.1.21 od razu zmieni język wtyczek i zapisze wybór w `AdanosCore.ini`. Tryb Auto korzysta z języka tekstów gry.
+W **F6** kliknij **Auto**, **PL** lub **EN** w nagłówku dowolnej zakładki. Core 0.1.25 od razu zmieni język wtyczek i zapisze wybór w `AdanosCore.ini`. Tryb Auto korzysta z języka tekstów gry.
 
-ItemMap 0.1.9 korzysta z **Adanos Core 0.1.21** z API 1 i Adanosa 1.3.1 (1e5bb572) na Windows x64. ReShade instalujesz raz z Core. Pozostałe moduły są opcjonalne.
+ItemMap 0.1.10 korzysta z **Adanos Core 0.1.25** z API 1 i Adanosa 1.3.1 (1e5bb572) na Windows x64. ReShade instalujesz raz z Core. Pozostałe moduły są opcjonalne.
+
+## Śledzenie zadań z dziennika
+
+Funkcje wymagają aktualnej pary Core i ItemMap. W dzienniku najedź na **aktywne** zadanie i użyj **Shift + PPM** lub dwukliku. **Shift + U** przełącza zadanie z otwartym opisem. W F6 → ItemMapa możesz zmienić ten skrót, wyłączyć śledzenie lub wybrać **Najbliższy / Wszystkie**. W trybie „Wszystkie” dodatkowe romby pokazują pozostałe cele. Ślad prowadzi do najbliższego według odległości w przestrzeni.
+
+Przy zbieraniu przedmiotów tryb „Wszystkie” i filtr „Aktywne zadania” pokazują maksymalnie dwa najbliższe miejsca na każdą brakującą sztukę. Główny cel wlicza się do limitu. Jeśli masz 7 z 10 wymaganych ziół, zobaczysz do 6 miejsc. Każdy rodzaj przedmiotu ma osobny limit. Zwykły filtr roślin nadal pokazuje wszystkie rośliny.
+
+Tytuł pozostaje po zamknięciu dziennika. Przy wielu warunkach HUD podaje liczbę spełnionych warunków, a w dzienniku widać do trzech liczników. Znak zapytania oznacza brak danych o postępie. **Delete**, ponowny wybór, ręczny cel na mapie i zakończenie zadania wyłączają jego śledzenie.
+
+Przy doprowadzaniu postaci znacznik przechodzi na odbiorcę, gdy postać idzie za bohaterem. Przy podążaniu za przewodnikiem dodatkowy romb wskazuje punkt końcowy. Dla wyzwolenia osady mapa wskazuje miejsce zbiórki lub okolicę osady. Przy braku pełnej drogi pozostają odległość i kierunek. Wejście w znacznik samo nie zalicza etapu.
+
+Po zebraniu kompletu mapa może wskazać odbiorcę, dopóki zadanie jest aktywne. Gdy brakuje danych o celu, na ekranie zostaje tytuł. W `ItemMap.ini` odpowiadają za to ustawienia `QuestEnabled`, `QuestShortcut` i `QuestAll`. Domyślnie śledzenie jest dostępne i prowadzi do najbliższego celu.
+
+### Nowe filtry mapy
+
+**Aktywne zadania**, **Przedmioty misyjne**, **Bossowie i smoki**, **Złoża** oraz **Pirackie skarby** mają osobne filtry. Przy poszukiwaniu przedmiotów mapa uwzględnia też ekwipunki NPC, ciała i skrzynie. Najedź na znacznik postaci, aby sprawdzić, jaki przedmiot posiada. Ikony przedmiotów na mapie są wyświetlane bez ramek.
 
 ## Instalacja i obsługa
 
@@ -48,7 +64,7 @@ Aby wyłączyć wtyczkę, po zamknięciu gry dodaj końcówkę `.off` do nazwy D
 
 ## Budowanie
 
-Pobierz SDK z wydania Core 0.1.21 albo umieść repozytorium Adanos-Core obok tego projektu. W PowerShell uruchom `.\build.ps1` lub `.\release.ps1`. Jeżeli używasz rozpakowanego SDK, dodaj `-Sdk 'ścieżka\sdk'`. Wymagany jest MSVC 2022 x64 z Windows SDK. Paczka trafia do `dist`.
+Pobierz SDK z wydania Core 0.1.25 albo umieść repozytorium Adanos-Core obok tego projektu. W PowerShell uruchom `.\build.ps1` lub `.\release.ps1`. Jeżeli używasz rozpakowanego SDK, dodaj `-Sdk 'ścieżka\sdk'`. Wymagany jest MSVC 2022 x64 z Windows SDK. Paczka trafia do `dist`.
 
 Pierwsza kompilacja pobiera źródła Detour z RecastNavigation 1.6.0, sprawdza SHA-256 i dołącza bibliotekę statycznie. Zobacz [licencję Detour](third_party/Detour-LICENSE.txt). Użytkownik gry nie musi instalować dodatkowej biblioteki. Polecenie `.\build.ps1 -GameRoot 'D:\Steam\steamapps\common\Gothic 3\Adanos'` dodatkowo sprawdza trasy na danych lokalnych bez uruchamiania gry.
 
@@ -56,11 +72,29 @@ Pierwsza kompilacja pobiera źródła Detour z RecastNavigation 1.6.0, sprawdza 
 
 ## English
 
+### Tracking quests from the journal
+
+Use the matching Core and ItemMap builds. Hover over a running quest in the journal and press **Shift + right-click** or double-click it. **Shift + U** toggles the quest whose description is open. F6 → ItemMap lets you rebind this shortcut, disable tracking and choose **Nearest / All**. Extra diamonds show other objectives. The trail follows the closest objective by straight-line distance.
+
+For collection quests, All mode and the Active quests filter show up to two nearby locations per missing unit, including the primary target. Collecting 7 of 10 herbs leaves up to 6 locations. Each item type has its own limit. The regular plant filter still shows all plants.
+
+The title stays visible after closing the journal. For multiple requirements the HUD shows completed goals and the journal displays up to three counters. A question mark means the count is unknown. Press Delete, select the same quest again or pick a manual destination to stop tracking. Tracking also ends when the quest leaves the running state.
+
+Escorts switch to the recipient while the companion follows you. When following a guide you can see an extra diamond at the endpoint in All mode. Liberation markers indicate the settlement or a rally point. If no complete walking route is available, the direction and distance remain visible. Reaching a marker does not complete an objective.
+
 [**← Back to the download center**](https://github.com/Bezimienny111/Adanos-Core/blob/main/DOWNLOADS.md#english)
 
 [**🐞 Report a bug on Discord**](https://discord.gg/hP2g4MQS5T) · Include your Adanos and Core versions, the plugin name and version, and steps to reproduce the issue.
 
-Close the game. Install [Adanos Core 0.1.23](https://github.com/Bezimienny111/Adanos-Core) with compatible ReShade on Adanos 1.3.1 (1e5bb572), Windows x64. Keep any existing ReShade files. Place `AdanosPlugins/ItemMap.dll` in the folder containing `adanos.exe` and start the game normally. F6 saves changes to `ItemMap.ini` beside the executable.
+Once you have enough items, the marker can point to the recipient while the quest is still running. If no target is known, the title stays visible. The defaults in `ItemMap.ini` enable tracking and select the nearest target. Use `QuestEnabled`, `QuestShortcut` and `QuestAll` to customize this.
+
+### New map filters
+
+Choose **Active quests**, **Mission items**, **Bosses and dragons**, **Ore veins** or **Pirate treasures**. Item searches include NPC inventories, bodies and chests. Hover over a character marker to see which item they carry. Map item icons are now borderless.
+
+### Installation and controls
+
+Close the game. Install [Adanos Core 0.1.25](https://github.com/Bezimienny111/Adanos-Core) with compatible ReShade on Adanos 1.3.1 (1e5bb572), Windows x64. Keep any existing ReShade files. Place `AdanosPlugins/ItemMap.dll` in the folder containing `adanos.exe` and start the game normally. F6 saves changes to `ItemMap.ini` beside the executable.
 
 In **F6**, click **Auto**, **PL** or **EN** at the top of any tab. Core switches the plugin language immediately and saves your choice in `AdanosCore.ini`. Auto follows the game text language.
 

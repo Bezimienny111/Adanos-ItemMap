@@ -115,8 +115,8 @@ class Guide {
         }
     }
 
-    void submit(Vec3 from,Vec3 to) {
-        route=Path{};
+    void submit(Vec3 from,Vec3 to,bool keep=false) {
+        if (!keep) route=Path{};
         goal=to;
         origin=from;
         computing=true;
@@ -145,16 +145,25 @@ public:
     // True permits Core's arrival check. A nearby target across a ravine can
     // still require a long walk, so wait for the full route before clearing it.
     bool update(Vec3 from,Vec3 to) {
-        if (!goal || (to-*goal).squared()>.0001f) {
+        if (!goal || (to-*goal).squared()>100.f) {
             submit(from,to);
             return false;
         }
         if (computing) {
             std::lock_guard lock(mutex);
-            if (!result) return false;
+            if (!result) {
+                if (!route.points.empty() && !route.follow(from)) route=Path{};
+                return false;
+            }
             route=std::move(*result);
             result.reset();
             computing=false;
+        }
+        // Core clears on target changes. For a walking NPC keep the previous
+        // path while one new route is computed, ignoring sub-step motion.
+        if ((to-*goal).squared()>.75f*.75f) {
+            submit(from,to,route.follow(from));
+            return false;
         }
         if (route.points.empty()) {
             if ((from-origin).squared()>25.f) submit(from,to);
@@ -169,5 +178,6 @@ public:
 
     const Path& current() const { return route; }
     bool pending() const { return computing; }
+    bool unavailable() const { return goal && !computing && route.points.empty(); }
 };
 } // namespace adanos::trail

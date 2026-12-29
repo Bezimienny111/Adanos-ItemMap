@@ -5,6 +5,16 @@
 #include "GoldenTrail.h"
 
 namespace adanos {
+// Secondary objectives stay small. Only the nearest gets a distance, edge arrow and trail.
+inline void questDiamond(Gdiplus::Graphics& g,int x,int y,int radius) {
+    using namespace Gdiplus;
+    Point points[]={{x,y-radius},{x+radius,y},{x,y+radius},{x-radius,y}};
+    SolidBrush fill(Color(235,255,207,96));
+    Pen edge(Color(245,39,24,10),2);
+    g.FillPolygon(&fill,points,4);
+    g.DrawPolygon(&edge,points,4);
+}
+
 struct MapHover {
     int slot=-1, distance=INT_MAX, x{},y{}, more{};
     Vec3 position{};
@@ -97,6 +107,13 @@ struct MapArea {
     }
 };
 
+inline constexpr Localized layerNames[]{
+    {L"Aktywne zadania",L"Active quests"},{L"Przedmioty misyjne",L"Mission items"},
+    {L"Bossowie i smoki",L"Bosses and dragons"},
+    {L"Złoża",L"Ore veins"},{L"Pirackie skarby",L"Pirate treasures"}
+};
+inline constexpr COLORREF layerColors[]{RGB(79,222,255),RGB(140,239,124),RGB(255,87,68),RGB(200,158,255),RGB(255,197,54)};
+
 void Panels::map(Gdiplus::Graphics& g,int width,int height,Controls& ui,const Reader& world,
          const Camera& camera,Atlas& atlas,const Options& options,const Scenery& scene) {
     using namespace Gdiplus;
@@ -142,12 +159,14 @@ void Panels::map(Gdiplus::Graphics& g,int width,int height,Controls& ui,const Re
         const int radius=icons ? side/2 : std::max(2,(side+3)/7);
         const int pitch=2*radius+2;
         const int cells=size/pitch+1;
-        std::vector<bool> occupied(size_t(cells)*cells);
+        std::vector<bool> occupied;
+        if (rebuild || picking) occupied.resize(size_t(cells)*cells);
         MapHover layerHover;
         std::unique_ptr<Graphics> painter;
         if (rebuild && icons) painter=std::make_unique<Graphics>(&surface);
         for (const auto& item:world.items) {
-            const bool special=item.category==RarePlant || item.category==BoostPotion ||
+            const auto flags=mapLayers ? item.layers : 0;
+            const bool special=flags || item.category==RarePlant || item.category==BoostPotion ||
                 item.category==Tablet || item.category==Bookstand;
             if ((allIcons || (key.images && special))!=icons) continue;
             if ((item.empty && key.hideEmpty) || (item.used && key.hideUsed) || !item.onPage(ui.filter)) continue;
@@ -157,21 +176,25 @@ void Panels::map(Gdiplus::Graphics& g,int width,int height,Controls& ui,const Re
             int px=left+int(p.u*span), py=top+int(p.v*span);
             if (px<x || px>=x+size || py<y || py>=y+size) continue;
             ++inView;
+            if (!rebuild) {
+                if (!picking) continue;
+                // Only cells touching the pointer can participate in a hover.
+                if (std::abs(px-ui.mouseX)>pitch+radius+2 || std::abs(py-ui.mouseY)>pitch+radius+2) continue;
+            }
             int slot=((py-y)/pitch)*cells+(px-x)/pitch;
             if (picking) layerHover.consider(ui,slot,!occupied[slot],px,py,radius+2,item,scene);
             if ((!picking && !rebuild) || occupied[slot]) continue;
             occupied[slot]=true;
             if (!rebuild) continue;
-            const auto c=styles[item.category].color;
+            const int layer=ui.filter>=QuestLayer && ui.filter<=TreasureLayer ? ui.filter-QuestLayer :
+                flags&Objective ? 0 : flags&Mission ? 1 : flags&Boss ? 2 : flags&Ore ? 3 : 4;
+            const auto c=flags ? layerColors[layer] : styles[item.category].color;
             if (!icons) {
                 dot(px-x,py-y,radius,c,size);
                 continue;
             }
             Rect target(px-x-radius,py-y-radius,side,side);
-            if (atlas.draw(*painter,item.icon,target)) {
-                if (isChest(item.category)) chestFrame(*painter,item.category,px-x,py-y,side,255);
-                continue;
-            }
+            if (atlas.draw(*painter,item.icon,target)) continue;
             if (item.category==BoostPotion && atlas.draw(*painter,"it_potion_hpmax",target)) continue;
             if (item.category==RarePlant && atlas.draw(*painter,"it_plant_perm_01",target)) continue;
             SolidBrush ink(Color(255,GetRValue(c),GetGValue(c),GetBValue(c)));
@@ -187,7 +210,10 @@ void Panels::map(Gdiplus::Graphics& g,int width,int height,Controls& ui,const Re
         }
     }
     cached=key;
+    auto mode=g.GetCompositingMode();
+    g.SetCompositingMode(CompositingModeSourceCopy);
     g.DrawImage(&surface,x,y,size,size);
+    g.SetCompositingMode(mode);
     if (ui.request && picking) {
         if (hover.slot>=0) ui.target=Waypoint{hover.position,hover.names.front().first,true};
         else {
@@ -199,6 +225,11 @@ void Panels::map(Gdiplus::Graphics& g,int width,int height,Controls& ui,const Re
     }
     ui.request.reset();
     if (ui.target) {
+        if (questPins) for (size_t i=0;i<questPins->count;++i) {
+            auto pin=area.project(questPins->points[i]);
+            int px=left+int(pin.u*span), py=top+int(pin.v*span);
+            if (layout.inside(px,py)) questDiamond(g,px,py,7);
+        }
         auto p=area.project(ui.target->point);
         int tx=left+int(p.u*span), ty=top+int(p.v*span);
         Pen edge(Color(255,26,17,10),5), ink(gold,2);
@@ -232,12 +263,13 @@ void Panels::map(Gdiplus::Graphics& g,int width,int height,Controls& ui,const Re
         SolidBrush fill(i==ui.filter ? Color(255,87,72,45) :
                         i==hot && !ui.dragging ? Color(255,53,64,69) : Color(255,26,34,40));
         g.FillRectangle(&fill,legend,row,246,layout.gap-1);
-        if (i>=0) {
-            auto c=styles[i].color;
+        if (i>=0 || i<Important) {
+            auto c=i<Important ? layerColors[i-QuestLayer] : styles[i].color;
             SolidBrush ink(Color(255,GetRValue(c),GetGValue(c),GetBValue(c)));
             g.FillEllipse(&ink,legend+10,row+layout.gap/2-4,8,8);
         }
         line(g,legend+26,row+(layout.gap-22)/2,body,i==ui.filter?gold:text,
+             i<Important ? layerNames[i-QuestLayer].get() :
              i==Important ? tr(L"Najważniejsze",L"Highlights") : i==Bonuses ? tr(L"Premie do statystyk",L"Stat bonuses") :
              i==AllItems ? tr(L"Wszystkie kategorie",L"All categories") : i==Plant ? tr(L"Wszystkie rośliny",L"All plants") :
              i==Potion ? tr(L"Wszystkie mikstury",L"All potions") : styles[i].name.get());
@@ -307,14 +339,16 @@ RECT Hud::waypoint(Gdiplus::Graphics& g,const Camera& camera,Vec3 hero,const Way
                  && x>=20 && x<width-20 && y>=38 && y<height-8;
     const Color gold(255,255,207,96);
     SolidBrush plaque(Color(215,22,19,15));
-    wchar_t distance[32];
+    wchar_t distance[48];
     float metres=target.distance(hero);
     if (metres>=1000) swprintf_s(distance,L"%.2f km",metres/1000);
     else swprintf_s(distance,L"%.0f m",metres);
+    const bool noRoute=trail::active && trail::active->guide.unavailable() && metres>4.f;
+    if (noRoute) wcscat_s(distance,tr(L" · brak trasy",L" · no route"));
     if (!visible) {
         const auto arrow=edgeArrow(camera,target.point-hero,width,height);
-        const int half=metres>=1000 ? 38 : 32;
-        const int cx=std::clamp(arrow.x-int(std::round(76*arrow.dx)),half+8,width-half-8);
+        const int half=noRoute ? 80 : metres>=1000 ? 38 : 32;
+        const int cx=std::clamp(arrow.x-int(std::round((half+44)*arrow.dx)),half+8,width-half-8);
         const int cy=arrow.y-int(std::round(48*arrow.dy));
         g.FillRectangle(&plaque,cx-half,cy-12,half*2,24);
         label(g,labels,cx,cy,RGB(255,222,144),distance,255);
@@ -333,7 +367,7 @@ RECT Hud::waypoint(Gdiplus::Graphics& g,const Camera& camera,Vec3 hero,const Way
         caption+=L"   ";
     }
     caption+=distance;
-    const int half=target.object ? 124 : 48;
+    const int half=std::min(width/2-8,(target.object ? 124 : 48)+(noRoute ? 44 : 0));
     const int cx=std::clamp(x,half+8,width-half-8);
     g.FillRectangle(&plaque,cx-half,cy-12,half*2,24);
     label(g,labels,cx,cy,RGB(255,222,144),caption.c_str(),255);
@@ -371,6 +405,15 @@ void Hud::drawMap(Frame& frame,bool late) {
                 effect.glow.draw(dots,g,*camera,width,height,TrailDot::phase(),current,
                                  mapDisplay ? mapDisplay->scale() : 1.f);
             }
+        }
+        if (questPins) for (size_t i=0;i<questPins->count;++i) {
+            int x{},y{};
+            if (!camera->project(questPins->points[i],width,height,x,y)) continue;
+            y-=18;
+            if (x<10 || x>=width-10 || y<10 || y>=height-10) continue;
+            questDiamond(g,x,y,8);
+            RECT area{x-10,y-10,x+11,y+11};
+            UnionRect(&current,&current,&area);
         }
         auto bounds=waypoint(g,*camera,world.player.value_or(camera->eye()),*ui.target);
         UnionRect(&current,&current,&bounds);
